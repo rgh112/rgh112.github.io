@@ -10,12 +10,16 @@ const selectedPapers=selectedSlugs.map(slug=>papers.find(p=>p.slug===slug)!);
 const socialPapers=papers.filter(p=>p.category==='Social simulation');
 ---
 <Layout>
-  <section class="hero wrap">
+  <section class="hero wrap" data-research-hero>
     <div class="hero-copy">
       <h1>Kunhee Ryu</h1>
-      <p class="hero-intro">I’m interested in how AI represents its environment and anticipates the consequences of its actions. I also study how agents choose collaborators and coordinate in social simulations.</p>
+      <p class="hero-intro">I’m interested in how AI <button type="button" data-topic="representation" disabled>represents</button> its environment and <button type="button" data-topic="anticipation" disabled>anticipates</button> the consequences of its actions. I also study how agents <button type="button" data-topic="collaboration" disabled>choose collaborators</button> and coordinate in social simulations.</p>
       <a href="/research/" class="text-link">View research <span aria-hidden="true">↗</span></a>
     </div>
+    <button type="button" class="hero-figure" aria-label="Show the next research illustration" aria-describedby="hero-description" hidden>
+      <canvas width="480" height="302" aria-hidden="true"></canvas>
+    </button>
+    <span id="hero-description" class="sr-only" role="status" aria-atomic="true"></span>
     <div class="hero-foot"><a href="#thread">Research overview <span aria-hidden="true">↓</span></a></div>
   </section>
 
@@ -35,3 +39,60 @@ const socialPapers=papers.filter(p=>p.category==='Social simulation');
 
   <section class="about-strip wrap"><span class="eyebrow">About</span><p>I work at the <a href={profile.links.lab} target="_blank" rel="noopener noreferrer">Human Artificial Intelligence Research Lab ↗</a> at Yonsei University, with Professor Keeheon Lee. I joined the lab in 2021.</p><a href="/about/" class="text-link">More about me <span aria-hidden="true">↗</span></a></section>
 </Layout>
+<script>
+  import { initResearchHero } from '../scripts/research-hero';
+
+  const hero = document.querySelector<HTMLElement>('[data-research-hero]');
+  if (hero) initResearchHero(hero);
+</script>
+
+<style>
+  .hero-intro button {
+    padding: 0;
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    white-space: nowrap;
+    opacity: 1;
+  }
+  .hero-intro button:disabled { cursor: text; }
+  .hero-intro button:enabled {
+    color: var(--ink);
+    text-decoration: underline dotted #929d89;
+    text-underline-offset: 4px;
+    text-decoration-thickness: 1px;
+  }
+  .hero-intro button[aria-pressed="true"] {
+    color: #303d2b;
+    text-decoration: underline solid currentColor 1px;
+    text-underline-offset: 4px;
+  }
+  .hero.is-ready {
+    grid-template-columns: minmax(0, 48fr) minmax(0, 45fr);
+    column-gap: 7%;
+    align-items: center;
+    padding-top: clamp(28px, 3.25vw, 50px);
+  }
+  .hero.is-ready .hero-copy { padding-bottom: 0; }
+  .hero-figure {
+    padding: 0;
+    width: 100%;
+    min-width: 0;
+    aspect-ratio: 480 / 302;
+    display: block;
+    color: #394733;
+    touch-action: pan-y pinch-zoom;
+  }
+  .hero-figure canvas { display: block; width: 100%; height: 100%; }
+  .hero.is-ready .hero-foot { margin-top: 8px; }
+  @media (max-width: 760px) {
+    .hero.is-ready {
+      grid-template-columns: minmax(0, 1fr);
+      padding-top: 34px;
+      row-gap: 12px;
+    }
+    .hero.is-ready .hero-intro { max-width: 550px; line-height: 1.9; }
+    .hero-figure { width: min(100%, 410px); justify-self: center; }
+    .hero.is-ready .hero-foot { margin: 0; padding-top: 0; }
+  }
+</style>

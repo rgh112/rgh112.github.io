@@ -1,6 +1,34 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
+test('the home introduction switches the research illustration with mouse, keyboard and touch', async ({ browser }) => {
+  for (const mobile of [false, true]) {
+    const page = await browser.newPage({
+      viewport: mobile ? { width: 390, height: 844 } : { width: 1360, height: 850 },
+      hasTouch: mobile,
+      reducedMotion: 'reduce',
+    });
+    await page.goto('/');
+    const hero = page.locator('[data-research-hero]');
+    const illustration = hero.getByRole('button', { name: 'Show the next research illustration' });
+    await expect(illustration).toBeInViewport();
+    const canvas = illustration.locator('canvas');
+    const snapshot = () => canvas.evaluate((el: HTMLCanvasElement) => el.toDataURL());
+    const first = await snapshot();
+    const second = hero.getByRole('button', { name: 'anticipates' });
+    if (mobile) await second.tap();
+    else await second.hover();
+    await expect(second).toHaveAttribute('aria-pressed', 'true');
+    await expect.poll(async () => (await snapshot()) !== first).toBe(true);
+    if (mobile) await illustration.tap();
+    else await illustration.press('Enter');
+    await expect(hero.locator('[data-topic="collaboration"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(hero.locator('[aria-pressed="true"]')).toHaveCount(1);
+    await expect(hero.getByRole('status')).toContainText('Collaboration');
+    await page.close();
+  }
+});
+
 test('research examples explain each process, remain usable on mobile, and keep controls in sync',async({page})=>{
   await page.setViewportSize({width:320,height:780});
   const cases=[
