@@ -145,7 +145,7 @@ test('touch layouts keep controls usable, story text visible, and figure zoom co
 
 const pages = ['/', '/research/', '/directions/', '/about/', '/cv/', '/research/partner-choice/', '/research/lessons-peer-review/', '/research/beyond-local-validity/', '/research/ood-resolution/', '/research/autometa/', '/research/clinician-trust/', '/research/moral-profile-dynamics/', '/research/norm-dynamics/', '/research/counting-pixels/'];
 
-test('social simulation papers retain workshop status, oral acceptance, and ordered authors everywhere',async({page})=>{
+test('LASS papers retain the correct presentation, award, and author order across the site',async({page})=>{
   await page.setViewportSize({width:390,height:844});
   await page.goto('/research/');
   await expect(page.locator('.paper-card')).toHaveCount(9);
@@ -153,35 +153,46 @@ test('social simulation papers retain workshop status, oral acceptance, and orde
   for(const authors of await page.locator('.paper-card .paper-authors').all())await expect(authors).toContainText('Kunhee Ryu');
   await page.getByRole('button',{name:'Social simulation',exact:true}).click();
   await expect(page.locator('.paper-card:visible')).toHaveCount(4);
-  const cases=[['partner-choice','Kunhee Ryu and Keeheon Lee'],['lessons-peer-review','Jihye Oh, Kunhee Ryu, and Keeheon Lee']];
-  for(const [slug,authors] of cases){
+  const cases=[
+    ['partner-choice','Kunhee Ryu and Keeheon Lee','Oral','Outstanding Paper Award'],
+    ['lessons-peer-review','Jihye Oh, Kunhee Ryu, and Keeheon Lee','Poster',''],
+  ] as const;
+  for(const [slug,authors,presentation,award] of cases){
     const card=page.locator('.paper-card').filter({has:page.locator(`h3 a[href="/research/${slug}/"]`)});
     await expect(card.locator('.paper-authors')).toHaveText(authors);
     await expect(card.locator('.paper-meta')).toContainText('CIKM 2026');
-    await expect(card.locator('.status')).toHaveText(['Accepted','Oral']);
+    await expect(card.locator('.status')).toHaveText(['Accepted',presentation,award].filter(Boolean));
   }
   await page.goto('/cv/');
   const workshops=page.locator('.cv-section').filter({has:page.getByRole('heading',{name:'Workshop papers',exact:true})});
   await expect(workshops.locator('.cv-publication')).toHaveCount(4);
-  for(const [slug,authors] of cases){
+  await expect(page.locator('.cv-entry a[href="/research/partner-choice/"]')).toHaveText('Outstanding Paper Award');
+  for(const [slug,authors,presentation,award] of cases){
     const entry=workshops.locator('.cv-publication').filter({has:page.locator(`a[href="/research/${slug}/"]`)});
-    await expect(entry).toContainText(authors);await expect(entry).toContainText('Accepted · Oral');
+    await expect(entry).toContainText(authors);await expect(entry).toContainText(['Accepted',presentation,award].filter(Boolean).join(' · '));
   }
-  for(const [slug,authors] of cases){
+  for(const [slug,authors,presentation,award] of cases){
     await page.goto(`/research/${slug}/`);
     await expect(page.locator('.detail-authors')).toHaveText(authors);
-    await expect(page.locator('.detail-head .status')).toHaveText(['Accepted','Oral']);
+    await expect(page.locator('.detail-head .status')).toHaveText(['Accepted',presentation,award].filter(Boolean));
     await expect(page.locator('#publication')).toContainText(authors);
-    await expect(page.locator('#publication')).toContainText('Accepted · Oral');
+    await expect(page.locator('#publication')).toContainText(['Accepted',presentation,award].filter(Boolean).join(' · '));
     await expect(page.locator('.detail-figure svg')).toBeVisible();
     await expect(page.locator('a[href$=".pdf"]')).toHaveCount(0);
-    await expect(page.locator('#publication pre')).toContainText('Accepted for oral presentation');
+    await expect(page.locator('#publication pre')).toContainText(presentation+' presentation');
+    if(award)await expect(page.locator('#publication pre')).toContainText(award);
+    else await expect(page.locator('#publication')).not.toContainText(/oral presentation|Outstanding Paper Award/i);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
     const audit=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();
     expect(audit.violations).toEqual([]);
   }
   await page.goto('/');
   await expect(page.locator('.social-research li')).toHaveCount(4);
+  for(const [slug,authors,presentation,award] of cases){
+    const item=page.locator('.social-research li').filter({has:page.locator(`a[href="/research/${slug}/"]`)});
+    await expect(item).toContainText(authors);
+    await expect(item).toContainText(['Accepted',presentation,award].filter(Boolean).join(' · '));
+  }
   await expect(page.locator('[data-network], [data-word-ladder], [data-trajectory-sketch]')).toHaveCount(0);
   await page.goto('/directions/');
   await expect(page.locator('.agenda-map a')).toHaveCount(4);
@@ -344,4 +355,30 @@ test('one persistent research structure morphs continuously and reverses without
   await expect(page.locator('.story-sticky')).toBeVisible();
   await expect(page.locator('.chapter-figure:visible')).toHaveCount(0);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});
+
+test('every research card opens a distinct interactive diagram with synchronized captions', async ({page})=>{
+  await page.goto('/research/');
+  const cards=page.locator('.paper-card .study-art');
+  await expect(cards).toHaveCount(9);
+  const diagrams=await cards.evaluateAll(nodes=>nodes.map(node=>({
+    url: node.closest('a')!.getAttribute('href')!,
+    kind: node.getAttribute('data-study')!,
+  })));
+  expect(new Set(diagrams.map(item=>item.kind)).size).toBe(9);
+  for(const {url,kind} of diagrams){
+    await page.goto(url);
+    const figure=page.locator('.study-detail');
+    await expect(figure).toHaveAttribute('data-study',kind);
+    await expect(figure.locator('svg[role=img]')).toBeVisible();
+    const choices=figure.locator('.study-actions button');
+    expect(await choices.count()).toBeGreaterThanOrEqual(2);
+    for(const choice of await choices.all()){
+      await choice.click();
+      await expect(figure).toHaveAttribute('data-stage',(await choice.getAttribute('data-choice'))!);
+      await expect(choice).toHaveAttribute('aria-pressed','true');
+      await expect(figure.locator('[aria-pressed=true]')).toHaveCount(1);
+      await expect(figure.locator('.diagram-feedback')).toHaveText((await choice.getAttribute('data-explanation'))!);
+    }
+  }
 });

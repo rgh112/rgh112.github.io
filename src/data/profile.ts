@@ -4,7 +4,7 @@ export const profile = {
   affiliation: 'Human Artificial Intelligence Research Lab',
   university: 'Yonsei University',
   role: 'Researcher',
-  updated: 'October 2026',
+  updated: 'December 2026',
   links: {
     scholar: 'https://scholar.google.com/citations?user=QdTKpxgAAAAJ&hl=en',
     github: 'https://github.com/rgh112',

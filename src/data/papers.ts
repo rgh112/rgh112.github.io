@@ -1,11 +1,13 @@
+import type { DiagramKind } from './diagram-guides';
+
 export type Paper = {
   slug: string; title: string; short: string; year: number; venue: string;
   category: 'Agents & planning' | 'Learning & evaluation' | 'Human–AI interaction' | 'Multi-agent systems' | 'Social simulation' | 'Information extraction';
   status: 'Accepted' | 'Published' | 'Workshop'; authors: string; question: string;
-  workshop?: boolean; presentation?: 'Oral'; venueUrl?: string;
+  workshop?: boolean; presentation?: 'Oral' | 'Poster'; award?: string; venueUrl?: string;
   summary: string; role: string; doi?: string; code?: string; external?: string;
   origin?: string; originLabel?: string; method: string; finding: string; limitation: string;
-  next: string; diagram: string; citation: string;
+  next: string; diagram: DiagramKind; citation: string;
 };
 
 // Deliberate public allowlist. Never import or glob the private manuscript folder.
@@ -13,7 +15,7 @@ export const papers: Paper[] = [
   {
     slug: 'partner-choice', title: 'Who Do Agents Choose Again? Partner Choice in a Heterogeneous Agent Society',
     short: 'Repeated partner choice in an agent society', year: 2026, venue: 'CIKM 2026 · LASS Workshop',
-    category: 'Social simulation', status: 'Accepted', workshop: true, presentation: 'Oral',
+    category: 'Social simulation', status: 'Accepted', workshop: true, presentation: 'Oral', award: 'Outstanding Paper Award',
     authors: 'Kunhee Ryu and Keeheon Lee', role: 'First author', venueUrl: 'https://lassworkshop26.github.io/',
     question: 'Why do agents return to the same collaborator?',
     summary: 'A cooking simulation tracks whom agents wait for, ask for help, and work with across repeated encounters, while checking the role of available choices and menu order.',
@@ -22,12 +24,12 @@ export const papers: Paper[] = [
     limitation: 'Names, menu positions, and retained experience are intertwined. Five paired repetitions in one workflow establish a descriptive pattern, while preference for particular individuals remains unresolved. The memory comparison changes event retrieval and plan carryover together. The environment has not been validated as a model of human preferences.',
     next: 'If menu order and displayed names change independently, do agents still return to the same collaborator?',
     diagram: 'partners',
-    citation: '@misc{ryu2026partnerchoice,\n  title={Who Do Agents Choose Again? Partner Choice in a Heterogeneous Agent Society},\n  author={Ryu, Kunhee and Lee, Keeheon},\n  year={2026},\n  note={Accepted for oral presentation at the 2nd Workshop on LLM Agents for Social Simulation (LASS), CIKM 2026}\n}',
+    citation: '@misc{ryu2026partnerchoice,\n  title={Who Do Agents Choose Again? Partner Choice in a Heterogeneous Agent Society},\n  author={Ryu, Kunhee and Lee, Keeheon},\n  year={2026},\n  note={Oral presentation and Outstanding Paper Award at the 2nd Workshop on LLM Agents for Social Simulation (LASS), CIKM 2026}\n}',
   },
   {
     slug: 'lessons-peer-review', title: 'Lessons, Peer Review, and Racing: A Controlled Pilot of Small-Model Programming Agents',
     short: 'Lessons and peer review in programming agents', year: 2026, venue: 'CIKM 2026 · LASS Workshop',
-    category: 'Social simulation', status: 'Accepted', workshop: true, presentation: 'Oral',
+    category: 'Social simulation', status: 'Accepted', workshop: true, presentation: 'Poster',
     authors: 'Jihye Oh, Kunhee Ryu, and Keeheon Lee', role: 'Second author', venueUrl: 'https://lassworkshop26.github.io/',
     question: 'What changes when programming agents receive lessons or review a peer’s work?',
     summary: 'A controlled pilot separates instructional context, model size, peer review, and answer-selection policy in artificial programming students.',
@@ -36,7 +38,7 @@ export const papers: Paper[] = [
     limitation: 'This is an exploratory pilot on a filtered set of 48 tasks, with one sampling schedule per condition. Lessons differ in length, and equal call counts do not imply equal monetary budgets. Artificial students do not accumulate experience across tasks. The study does not validate classroom learning or establish a general advantage of heterogeneous teams.',
     next: 'When does peer information improve a final answer beyond independent revision, and when do faster selection policies actually save computation?',
     diagram: 'peer-review',
-    citation: '@misc{oh2026lessons,\n  title={Lessons, Peer Review, and Racing: A Controlled Pilot of Small-Model Programming Agents},\n  author={Oh, Jihye and Ryu, Kunhee and Lee, Keeheon},\n  year={2026},\n  note={Accepted for oral presentation at the 2nd Workshop on LLM Agents for Social Simulation (LASS), CIKM 2026}\n}',
+    citation: '@misc{oh2026lessons,\n  title={Lessons, Peer Review, and Racing: A Controlled Pilot of Small-Model Programming Agents},\n  author={Oh, Jihye and Ryu, Kunhee and Lee, Keeheon},\n  year={2026},\n  note={Poster presentation at the 2nd Workshop on LLM Agents for Social Simulation (LASS), CIKM 2026}\n}',
   },
   {
     slug: 'beyond-local-validity', title: 'Evaluating LLM Agents Beyond Local Edit Validity',

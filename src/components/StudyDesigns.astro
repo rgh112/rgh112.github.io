@@ -1,0 +1,135 @@
+---
+import { axis, candidate, plotted, rowCounts, colCounts } from '../data/chart-pixels';
+
+interface Props { kind: 'peer-review' | 'trust' | 'profiles' | 'norms' | 'axes'; }
+const { kind } = Astro.props;
+const readingLoop = [
+  { id: 'read', x: 320, y: 66, label: 'Read', dx: 0, dy: -37, subject: 'AI claim', detail: 'Group B',
+    path: 'M346 67 Q494 75 497 137 M489 128 L497 137 504 126' },
+  { id: 'inspect', x: 498, y: 165, label: 'Inspect', dx: 79, dy: 8, subject: 'Cited study', detail: 'Group A',
+    path: 'M497 193 Q494 255 346 263 M357 254 L346 263 358 270' },
+  { id: 'revisit', x: 320, y: 264, label: 'Revisit', dx: 0, dy: 52, subject: 'Scope check', detail: 'A ≠ B',
+    path: 'M294 263 Q146 255 143 193 M135 204 L143 193 151 203' },
+  { id: 'judge', x: 142, y: 165, label: 'Judge', dx: -74, dy: 8, subject: 'Support for B', detail: 'Unclear',
+    path: 'M143 137 Q146 75 294 67 M283 60 L294 67 283 76' },
+];
+const residents = [
+  { x: 109, y: 71, bars: [18, 33, 12], action: 'Clean', memory: 'Cleaned' },
+  { x: 531, y: 71, bars: [30, 12, 22], action: 'Propose rota', memory: 'Proposed rota' },
+  { x: 109, y: 229, bars: [13, 20, 34], action: 'Continue task', memory: 'Continued task' },
+  { x: 531, y: 229, bars: [25, 32, 18], action: 'Help clean', memory: 'Helped clean' },
+];
+const gridX = (column: number) => 111 + 34 * column;
+const gridY = (row: number) => 79 + 53 * row;
+const pixelX = (column: number) => 100 + 22 * column;
+const pixelY = (row: number) => 92 + 22 * row;
+const peakRow = rowCounts.indexOf(Math.max(...rowCounts));
+const peakCol = colCounts.indexOf(Math.max(...colCounts));
+---
+{kind === 'peer-review' && <>
+  <g text-anchor="middle">
+    <text class="plot-label" x="86" y="38">Drafts</text>
+    <text class="plot-label" x="300" y="38">Revisions</text>
+    <text class="tick peer-label" x="194" y="307">Peer feedback</text>
+    <text class="tick solo-label" x="194" y="307">No exchange</text>
+  </g>
+  {[100,232].map((y,i) => <g transform={`translate(0 ${y})`}>
+    <text class="plot-label" x="28" y="8" text-anchor="middle">{i === 0 ? 'A' : 'B'}</text>
+    <rect class="station" x="56" y="-37" width="60" height="74" rx="6"/>
+    <path class="doc-text" d={i ? 'M68 -19h23M75 -6h24M75 7h29M68 20h18' : 'M68 -19h33M75 -6h17M68 7h27M75 20h26'}/>
+    <path class="ink-line" d="M122 0H261M252 -7L261 0 252 7"/>
+    <g class="revision">
+      <rect class="station" x="270" y="-37" width="60" height="74" rx="6"/>
+      <rect class="aura" x="277" y="-2" width="46" height="16" rx="3"/>
+      <path class="doc-text" d="M283 -19h25M290 -6h25M283 6h34M283 21h18"/>
+    </g>
+  </g>)}
+  <g class="cross-review">
+    <path class="ink-line" stroke-dasharray="5 7" d="M122 116 C183 116 199 216 261 216 M122 216 C183 216 199 116 261 116"/>
+    <path class="ink-line" d="M251 208L261 216 250 222 M250 110L261 116 251 124"/>
+    <circle class="station" cx="192" cy="166" r="7"/>
+  </g>
+  <g class="assessment">
+    <path class="ink-line" d="M337 100C390 100 368 166 412 166M337 232C390 232 368 166 412 166M403 159L412 166 403 173M466 166H546M537 159L546 166 537 173"/>
+    <circle class="aura" cx="440" cy="166" r="30"/>
+    <path class="ink-line" d="M425 151L441 166 425 181M439 151L455 166 439 181"/>
+    <circle class="station" cx="572" cy="166" r="20"/>
+    <circle class="solid" cx="572" cy="166" r="7"/>
+    <g class="plot-label" text-anchor="middle">
+      <text x="440" y="86">Public</text><text x="440" y="121">tests</text>
+      <text x="572" y="86">Hidden</text><text x="572" y="121">tests</text>
+    </g>
+    <g class="tick" text-anchor="middle"><text x="440" y="230">Select</text><text x="572" y="230">Score</text></g>
+  </g>
+</>}
+{kind === 'trust' && <g text-anchor="middle">
+  {readingLoop.map((step,i) => <g class={`loop-step loop-${step.id}`}>
+    <path class="fine-lines" d={step.path}/>
+    <circle class="aura" cx={step.x} cy={step.y} r="30"/>
+    <circle class="station" cx={step.x} cy={step.y} r="19"/>
+    <text class="plot-label step-number" x={step.x} y={step.y+8}>{i+1}</text>
+    <text class="plot-label" x={step.x + step.dx} y={step.y + step.dy}>{step.label}</text>
+    <g class="loop-caption">
+      <text class="tick" x="320" y="151">{step.subject}</text>
+      <text class="plot-label accent-value" x="320" y="195">{step.detail}</text>
+    </g>
+  </g>)}
+</g>}
+{kind === 'profiles' && <g text-anchor="middle">
+  {residents.map((person,i) => <g>
+    <g transform={`translate(${person.x} ${person.y}) scale(${i%2 ? -1 : 1} ${i>1 ? -1 : 1})`}>
+      <path class="fine-lines" d="M50 0 C107 0 80 61 137 61"/>
+      <path class="ink-line contribution" d="M50 0 C107 0 80 61 137 61 M127 54 L137 61 127 68"/>
+      <path class="ink-line return-signal" d="M137 61 C80 61 107 0 50 0 M60 -7 L50 0 60 7"/>
+    </g>
+    <g transform={`translate(${person.x} ${person.y})`}>
+      <circle class="station" r="37"/>
+      {person.bars.map((h,k) => <rect class="solid" x={k*13-17} y={16-h} width="8" height={h} rx="3"/>)}
+      <text class="tick current-action" y="72">{person.action}</text>
+      <text class="tick past-action" y="72">{person.memory}</text>
+    </g>
+  </g>)}
+  <circle class="aura" cx="320" cy="150" r="70"/>
+  <g class="kitchen-label"><text class="plot-label" x="320" y="140">Shared</text><text class="plot-label" x="320" y="175">kitchen</text></g>
+  <g class="qmix-label"><text class="plot-label" x="320" y="140">QMIX</text><text class="plot-label" x="320" y="175">feedback</text></g>
+  <g class="supplies-label"><text class="plot-label" x="320" y="140">Restock</text><text class="plot-label" x="320" y="175">supplies</text></g>
+</g>}
+{kind === 'norms' && <g text-anchor="middle">
+  <text class="plot-label" x="349" y="32">15 group compositions</text>
+  <rect class="aura group-band" x={gridX(7)-16} y="54" width="32" height="209" rx="16"/>
+  <rect class="aura rule-band" x="86" y={gridY(1)-19} width="526" height="38" rx="19"/>
+  {Array.from({ length: 4 }, (_,r) => <g transform={`translate(0 ${gridY(r)})`}>
+    <text class="plot-label" x="49" y="8">R{r+1}</text>
+    {Array.from({ length: 15 }, (_,c) =>
+      <circle class:list={['setting-dot',{'fixed-rule':r===1,'fixed-group':c===7}]} cx={gridX(c)} r="8.5"/>
+    )}
+  </g>)}
+  <circle class="ink-line" cx={gridX(7)} cy={gridY(1)} r="14"/>
+  {[0,7,14].map(c => <text class="tick" x={gridX(c)} y="298">G{c+1}</text>)}
+</g>}
+{kind === 'axes' && <>
+  {rowCounts.map((count,r) => <g transform={`translate(0 ${pixelY(r)})`}>
+    {colCounts.map((_,c) => <rect
+      class:list={['chart-pixel', { 'axis-pixel':axis(r,c), 'dark-pixel':candidate(r,c), 'series-pixel':plotted(r,c) }]}
+      x={pixelX(c)-9} y="-9" width="18" height="18" rx="2.5"/>)}
+    <rect class:list={['count-bar', {peak:r===peakRow}]} x="368" y="-6" width={count*12} height="12" rx="3"/>
+  </g>)}
+  {colCounts.map((count,c) => <rect class:list={['count-bar', {peak:c===peakCol}]}
+    x={pixelX(c)-6} y={67-count*7} width="12" height={count*7} rx="3"/>)}
+  <g class="pixel-key">
+    <rect class="solid" x="394" y="143" width="17" height="17" rx="2"/>
+    <text class="plot-label" x="427" y="159">Candidates</text>
+    <rect class="series-pixel" x="394" y="191" width="17" height="17" rx="2"/>
+    <text class="plot-label" x="427" y="207">Data series</text>
+  </g>
+  <g class="peak-labels">
+    <text class="plot-label" x="150" y="38">{colCounts[peakCol]} pixels</text>
+    <text class="plot-label" x="501" y={pixelY(peakRow)+8}>{rowCounts[peakRow]} pixels</text>
+  </g>
+  <g class="axis-corner">
+    <path class="ink-line" d={`M${pixelX(peakCol)} ${pixelY(peakRow)} L191 202H385`}/>
+    <circle class="station" cx={pixelX(peakCol)} cy={pixelY(peakRow)} r="15"/>
+    <circle class="solid" cx={pixelX(peakCol)} cy={pixelY(peakRow)} r="6"/>
+    <text class="plot-label" x="404" y="209">Intersection</text>
+  </g>
+</>}

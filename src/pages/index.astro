@@ -29,7 +29,7 @@ const socialPapers=papers.filter(p=>p.category==='Social simulation');
 
   <section class="social-research wrap" aria-labelledby="social-title">
     <div><span class="eyebrow">Research area</span><h2 id="social-title">Social simulation</h2><p>I use agent-based simulations to study how agents choose collaborators, share information, and coordinate over repeated interactions. These settings let me vary memory, group composition, and shared rules, then examine what changes in their behavior.</p><a class="inline-link" href="/directions/#social">Related research interests ↗</a></div>
-    <ul>{socialPapers.map(p=><li><a href={`/research/${p.slug}/`}>{p.short} <span aria-hidden="true">↗</span></a><span class="social-authors"><Authors authors={p.authors}/></span><span>{p.venue}{p.status==='Accepted' && ' · Accepted'}{p.presentation && ` · ${p.presentation}`}</span></li>)}</ul>
+    <ul>{socialPapers.map(p=><li><a href={`/research/${p.slug}/`}>{p.short} <span aria-hidden="true">↗</span></a><span class="social-authors"><Authors authors={p.authors}/></span><span>{p.venue}{p.status==='Accepted' && ' · Accepted'}{p.presentation && ` · ${p.presentation}`}{p.award && <strong class="paper-award"> · {p.award}</strong>}</span></li>)}</ul>
   </section>
 
   <section class="selected-work wrap" aria-labelledby="selected-title">

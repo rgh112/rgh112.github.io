@@ -1,13 +1,9 @@
 ---
 import type {ResearchExample} from '../data/research-examples';
+import { axis, candidate, plotted, rowCounts, colCounts } from '../data/chart-pixels';
 interface Props { example:ResearchExample; }
 const {example:e}=Astro.props;
 const id=`example-${e.kind}`;
-const candidate=(row:number,col:number)=>(row===8&&col>=1&&col<=10)||(col===1&&row>=1&&row<=8)||(row===2&&col===8)||(row===4&&col===10);
-const axis=(row:number,col:number)=>(row===8&&col>=1&&col<=10)||(col===1&&row>=1&&row<=8);
-const plotted=(row:number,col:number)=>[[7,3],[6,4],[6,5],[5,6],[4,7],[3,8],[2,9]].some(([r,c])=>row===r&&col===c);
-const rowCounts=Array.from({length:10},(_,r)=>Array.from({length:12},(_,c)=>candidate(r,c)).filter(Boolean).length);
-const colCounts=Array.from({length:12},(_,c)=>Array.from({length:10},(_,r)=>candidate(r,c)).filter(Boolean).length);
 ---
 <figure class="research-example" data-research-example={e.kind} data-stage="0" aria-labelledby={`${id}-title`}>
   <header><span class="eyebrow">Illustrative example</span><h3 id={`${id}-title`}>{e.title}</h3></header>
